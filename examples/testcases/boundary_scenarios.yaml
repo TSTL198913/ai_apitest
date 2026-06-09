@@ -1,0 +1,124 @@
+name: "边界场景测试套件"
+description: "验证边界条件、数据类型、空值等场景"
+config:
+  base_url: "https://jsonplaceholder.typicode.com"
+
+test_cases:
+  - name: "空请求体 POST"
+    description: "发送空 JSON body 的 POST 请求"
+    tags: ["boundary", "empty"]
+    steps:
+      - name: "POST 空body"
+        method: POST
+        url: "{{base_url}}/posts"
+        json_body: {}
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 201
+          - target: json_body
+            path: "$.id"
+            operator: is_not_null
+            description: "即使空body，id应该自动生成"
+
+  - name: "超大分页参数"
+    description: "请求超大页码，验证边界处理"
+    tags: ["boundary", "pagination"]
+    steps:
+      - name: "GET 超大页码"
+        method: GET
+        url: "{{base_url}}/posts"
+        params:
+          _page: "99999"
+          _limit: "1"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+          - target: json_body
+            operator: eq
+            expected: []
+            description: "超大页码应该返回空数组"
+
+  - name: "特殊字符查询"
+    description: "URL 中包含特殊字符的查询"
+    tags: ["boundary", "special_chars"]
+    steps:
+      - name: "GET 带特殊字符的查询"
+        method: GET
+        url: "{{base_url}}/posts"
+        params:
+          title: "test&special=chars%20here"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+
+  - name: "类型不匹配断言"
+    description: "期望值是数字，实际是字符串"
+    tags: ["boundary", "type_mismatch"]
+    steps:
+      - name: "GET 用户1-类型校验"
+        method: GET
+        url: "{{base_url}}/users/1"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+          - target: json_body
+            path: "$.id"
+            operator: eq
+            expected: "1"
+            description: "期望字符串'1'，实际是数字1"
+
+  - name: "多种断言运算符组合"
+    description: "一个步骤里组合多种断言：eq, ne, gt, lt, contains, exists, is_null"
+    tags: ["boundary", "multi_assertion"]
+    steps:
+      - name: "GET 用户列表-多断言"
+        method: GET
+        url: "{{base_url}}/users"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+          - target: status_code
+            operator: ne
+            expected: 500
+          - target: status_code
+            operator: lt
+            expected: 400
+          - target: response_time
+            operator: lt
+            expected: 5000
+          - target: json_body
+            operator: is_not_null
+          - target: json_body
+            path: "$[0].name"
+            operator: exists
+          - target: json_body
+            path: "$[0].non_existent"
+            operator: is_null
+          - target: json_body
+            path: "$[0].email"
+            operator: contains
+            expected: "@"
+          - target: json_body
+            path: "$[0].name"
+            operator: matches
+            expected: "^[A-Z]"
+            description: "名字应该以大写字母开头"
+
+  - name: "请求不存在的域名"
+    description: "故意请求一个不存在的域名，验证连接失败的展示"
+    tags: ["error", "connection"]
+    steps:
+      - name: "GET 不存在的域名"
+        method: GET
+        url: "https://this-domain-does-not-exist-12345.com/api"
+        timeout: 5
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+            description: "域名不存在，连接必然失败"

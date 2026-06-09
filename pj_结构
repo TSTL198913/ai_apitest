@@ -1,0 +1,29 @@
+aitest/
+├── aitest/
+│   ├── __init__.py
+│   ├── engine/           # 执行引擎
+│   │   ├── __init__.py
+│   │   ├── runner.py     # 用例调度执行
+│   │   └── context.py    # 执行上下文（变量作用域）
+│   ├── http/             # HTTP 客户端封装
+│   │   ├── __init__.py
+│   │   ├── client.py     # 基于 httpx 的客户端
+│   │   └── models.py     # Request/Response Pydantic 模型
+│   ├── assertion/        # 断言引擎
+│   │   ├── __init__.py
+│   │   ├── engine.py     # 断言执行与收集
+│   │   └── builtin.py    # 内置断言器
+│   ├── data/             # 数据驱动
+│   │   ├── __init__.py
+│   │   ├── loader.py     # 多格式加载器
+│   │   └── validator.py  # 用例数据 Schema 校验
+│   ├── report/           # 报告与可观测性
+│   │   ├── __init__.py
+│   │   ├── collector.py  # 执行数据收集
+│   │   └── exporter.py   # 多格式导出
+│   └── ai/               # AI 模块（迭代三才实现，先占位）
+│       └── __init__.py
+├── tests/                # 框架自身的测试
+├── examples/             # 使用示例
+├── pyproject.toml
+└── README.md

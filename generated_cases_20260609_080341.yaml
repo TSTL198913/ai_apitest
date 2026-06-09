@@ -1,0 +1,9 @@
+# 生成失败: YAML 解析错误: while scanning an alias
+  in "<unicode string>", line 145, column 25:
+              username: "a" * 256
+                            ^
+expected alphabetic or numeric character, but found ' '
+  in "<unicode string>", line 145, column 26:
+              username: "a" * 256
+                             ^
+# 原始响应已保存到 llm_debug_response.txt

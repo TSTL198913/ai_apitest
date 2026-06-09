@@ -1,0 +1,63 @@
+name: "用户管理接口测试"
+description: "测试用户 CRUD 接口"
+config:
+  base_url: "https://jsonplaceholder.typicode.com"
+
+test_cases:
+  - name: "获取用户列表"
+    description: "验证能正常获取用户列表"
+    tags: ["smoke", "users"]
+    steps:
+      - name: "GET 用户列表"
+        method: GET
+        url: "{{base_url}}/users"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+            description: "状态码应为 200"
+          - target: json_body
+            operator: is_not_null
+            description: "响应体不应为空"
+
+  - name: "获取单个用户"
+    description: "验证能获取指定用户"
+    tags: ["smoke", "users"]
+    variables:
+      user_id: "1"
+    steps:
+      - name: "GET 用户 1"
+        method: GET
+        url: "{{base_url}}/users/{{user_id}}"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+          - target: json_body
+            path: "$.id"
+            operator: eq
+            expected: 1
+          - target: json_body
+            path: "$.name"
+            operator: exists
+            description: "用户名必须存在"
+
+  - name: "创建新用户"
+    description: "验证创建用户接口"
+    tags: ["regression", "users"]
+    steps:
+      - name: "POST 创建用户"
+        method: POST
+        url: "{{base_url}}/users"
+        json_body:
+          name: "张三"
+          email: "zhangsan@test.com"
+          username: "zhangsan"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 201
+          - target: json_body
+            path: "$.name"
+            operator: eq
+            expected: "张三"

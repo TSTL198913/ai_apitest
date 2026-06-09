@@ -1,0 +1,265 @@
+name: 用户列表接口测试套件
+description: 测试GET /users接口的获取用户列表功能，包括正常、边界和异常场景
+config:
+  base_url: "{{base_url}}"
+test_cases:
+  - name: 正常获取用户列表
+    description: 使用默认参数page=1和limit=10获取用户列表，验证返回状态码和关键字段
+    tags:
+      - smoke
+    steps:
+      - name: 获取用户列表
+        method: GET
+        url: "{{base_url}}/users"
+        params:
+          page: "1"
+          limit: "10"
+        headers:
+          Content-Type: application/json
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+            description: 状态码应为200
+          - target: json_body
+            path: $.page
+            operator: eq
+            expected: 1
+            description: 返回的page应为1
+          - target: json_body
+            path: $.limit
+            operator: eq
+            expected: 10
+            description: 返回的limit应为10
+          - target: json_body
+            path: $.total
+            operator: exists
+            expected: null
+            description: total字段应存在
+          - target: json_body
+            path: $.users
+            operator: exists
+            expected: null
+            description: users字段应存在
+          - target: json_body
+            path: $.users.length()
+            operator: lte
+            expected: 10
+            description: 返回的用户数量应不超过10
+        extract:
+          - name: first_user_id
+            target: json_body
+            path: $.users[0].id
+          - name: total_users
+            target: json_body
+            path: $.total
+
+  - name: 边界值测试-获取第一页且limit为1
+    description: 使用page=1和limit=1获取用户列表，验证返回单条数据
+    tags:
+      - boundary
+    steps:
+      - name: 获取用户列表
+        method: GET
+        url: "{{base_url}}/users"
+        params:
+          page: "1"
+          limit: "1"
+        headers:
+          Content-Type: application/json
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+            description: 状态码应为200
+          - target: json_body
+            path: $.page
+            operator: eq
+            expected: 1
+            description: 返回的page应为1
+          - target: json_body
+            path: $.limit
+            operator: eq
+            expected: 1
+            description: 返回的limit应为1
+          - target: json_body
+            path: $.users.length()
+            operator: eq
+            expected: 1
+            description: 返回的用户数量应为1
+
+  - name: 边界值测试-获取最后一页
+    description: 使用page=9999和limit=10获取用户列表，验证返回空列表
+    tags:
+      - boundary
+    steps:
+      - name: 获取用户列表
+        method: GET
+        url: "{{base_url}}/users"
+        params:
+          page: "9999"
+          limit: "10"
+        headers:
+          Content-Type: application/json
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+            description: 状态码应为200
+          - target: json_body
+            path: $.page
+            operator: eq
+            expected: 9999
+            description: 返回的page应为9999
+          - target: json_body
+            path: $.users
+            operator: exists
+            expected: null
+            description: users字段应存在
+          - target: json_body
+            path: $.users.length()
+            operator: eq
+            expected: 0
+            description: 返回的用户数量应为0
+
+  - name: 异常测试-缺少page参数
+    description: 不提供page参数，验证返回400错误
+    tags:
+      - negative
+    steps:
+      - name: 获取用户列表
+        method: GET
+        url: "{{base_url}}/users"
+        params:
+          limit: "10"
+        headers:
+          Content-Type: application/json
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 400
+            description: 状态码应为400
+          - target: json_body
+            path: $.error
+            operator: exists
+            expected: null
+            description: error字段应存在
+
+  - name: 异常测试-缺少limit参数
+    description: 不提供limit参数，验证返回400错误
+    tags:
+      - negative
+    steps:
+      - name: 获取用户列表
+        method: GET
+        url: "{{base_url}}/users"
+        params:
+          page: "1"
+        headers:
+          Content-Type: application/json
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 400
+            description: 状态码应为400
+          - target: json_body
+            path: $.error
+            operator: exists
+            expected: null
+            description: error字段应存在
+
+  - name: 异常测试-无效的page参数
+    description: 使用非数字的page参数，验证返回400错误
+    tags:
+      - negative
+    steps:
+      - name: 获取用户列表
+        method: GET
+        url: "{{base_url}}/users"
+        params:
+          page: "abc"
+          limit: "10"
+        headers:
+          Content-Type: application/json
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 400
+            description: 状态码应为400
+          - target: json_body
+            path: $.error
+            operator: exists
+            expected: null
+            description: error字段应存在
+
+  - name: 异常测试-无效的limit参数
+    description: 使用非数字的limit参数，验证返回400错误
+    tags:
+      - negative
+    steps:
+      - name: 获取用户列表
+        method: GET
+        url: "{{base_url}}/users"
+        params:
+          page: "1"
+          limit: "xyz"
+        headers:
+          Content-Type: application/json
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 400
+            description: 状态码应为400
+          - target: json_body
+            path: $.error
+            operator: exists
+            expected: null
+            description: error字段应存在
+
+  - name: 异常测试-负数的page参数
+    description: 使用负数的page参数，验证返回400错误
+    tags:
+      - negative
+    steps:
+      - name: 获取用户列表
+        method: GET
+        url: "{{base_url}}/users"
+        params:
+          page: "-1"
+          limit: "10"
+        headers:
+          Content-Type: application/json
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 400
+            description: 状态码应为400
+          - target: json_body
+            path: $.error
+            operator: exists
+            expected: null
+            description: error字段应存在
+
+  - name: 异常测试-过大的limit参数
+    description: 使用超过允许最大值的limit参数，验证返回400错误
+    tags:
+      - negative
+    steps:
+      - name: 获取用户列表
+        method: GET
+        url: "{{base_url}}/users"
+        params:
+          page: "1"
+          limit: "10000"
+        headers:
+          Content-Type: application/json
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 400
+            description: 状态码应为400
+          - target: json_body
+            path: $.error
+            operator: exists
+            expected: null
+            description: error字段应存在

@@ -1,0 +1,111 @@
+name: "冒烟测试套件"
+description: "核心功能的正常场景验证，必须全部通过"
+config:
+  base_url: "https://jsonplaceholder.typicode.com"
+
+test_cases:
+  - name: "健康检查-获取所有资源"
+    description: "验证所有主要接口可正常访问"
+    tags: ["smoke"]
+    steps:
+      - name: "GET 文章列表"
+        method: GET
+        url: "{{base_url}}/posts"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+          - target: json_body
+            operator: is_not_null
+
+      - name: "GET 用户列表"
+        method: GET
+        url: "{{base_url}}/users"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+
+      - name: "GET 评论列表"
+        method: GET
+        url: "{{base_url}}/comments"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+
+  - name: "CRUD 完整流程"
+    description: "创建→读取→更新→删除的完整流程"
+    tags: ["smoke", "e2e"]
+    steps:
+      - name: "CREATE-创建文章"
+        method: POST
+        url: "{{base_url}}/posts"
+        json_body:
+          title: "自动化测试文章"
+          body: "这是一篇测试文章的内容"
+          userId: 1
+        extract:
+          - name: "post_id"
+            target: "json_body"
+            path: "$.id"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 201
+          - target: json_body
+            path: "$.title"
+            operator: eq
+            expected: "自动化测试文章"
+
+      - name: "READ-读取刚创建的文章"
+        method: GET
+        url: "{{base_url}}/posts/{{post_id}}"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+          - target: json_body
+            path: "$.id"
+            operator: eq
+            expected: "{{post_id}}"
+
+      - name: "UPDATE-更新文章"
+        method: PUT
+        url: "{{base_url}}/posts/{{post_id}}"
+        json_body:
+          title: "更新后的标题"
+          body: "更新后的内容"
+          userId: 1
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+          - target: json_body
+            path: "$.title"
+            operator: eq
+            expected: "更新后的标题"
+
+      - name: "DELETE-删除文章"
+        method: DELETE
+        url: "{{base_url}}/posts/{{post_id}}"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+
+  - name: "响应头提取验证"
+    description: "验证框架能正确提取和断言响应头"
+    tags: [ "smoke", "header" ]
+    steps:
+      - name: "GET 用户列表-验证Content-Type"
+        method: GET
+        url: "{{base_url}}/users"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+          - target: header
+            path: "content-type"
+            operator: contains
+            expected: "application/json"

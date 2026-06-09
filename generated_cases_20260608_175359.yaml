@@ -1,0 +1,159 @@
+name: 用户列表接口测试套件
+description: 测试 GET /users 接口的正常、边界和异常场景
+config:
+  base_url: "{{base_url}}"
+test_cases:
+  - name: 正常获取用户列表
+    description: 默认参数获取用户列表，验证返回状态码和数据结构
+    tags:
+      - smoke
+    steps:
+      - name: 获取用户列表
+        method: GET
+        url: "{{base_url}}/users"
+        headers:
+          Content-Type: application/json
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+            description: 状态码应为200
+          - target: json_body
+            path: $.page
+            operator: eq
+            expected: 1
+            description: 默认页码应为1
+          - target: json_body
+            path: $.per_page
+            operator: eq
+            expected: 10
+            description: 默认每页数量应为10
+          - target: json_body
+            path: $.data
+            operator: exists
+            description: data字段应存在
+          - target: json_body
+            path: $.total
+            operator: exists
+            description: total字段应存在
+        extract:
+          - name: first_user_id
+            target: json_body
+            path: $.data[0].id
+          - name: total_users
+            target: json_body
+            path: $.total
+
+  - name: 分页参数边界值测试
+    description: 使用最小和最大分页参数，验证边界行为
+    tags:
+      - boundary
+    steps:
+      - name: 使用最小page和per_page
+        method: GET
+        url: "{{base_url}}/users"
+        headers:
+          Content-Type: application/json
+        params:
+          page: "1"
+          per_page: "1"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+            description: 状态码应为200
+          - target: json_body
+            path: $.page
+            operator: eq
+            expected: 1
+            description: 页码应为1
+          - target: json_body
+            path: $.per_page
+            operator: eq
+            expected: 1
+            description: 每页数量应为1
+          - target: json_body
+            path: $.data
+            operator: exists
+            description: data字段应存在
+      - name: 使用最大page和per_page
+        method: GET
+        url: "{{base_url}}/users"
+        headers:
+          Content-Type: application/json
+        params:
+          page: "100"
+          per_page: "100"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+            description: 状态码应为200
+          - target: json_body
+            path: $.page
+            operator: eq
+            expected: 100
+            description: 页码应为100
+          - target: json_body
+            path: $.per_page
+            operator: eq
+            expected: 100
+            description: 每页数量应为100
+          - target: json_body
+            path: $.data
+            operator: exists
+            description: data字段应存在
+
+  - name: 异常参数测试
+    description: 使用无效参数，验证错误处理
+    tags:
+      - negative
+    steps:
+      - name: 使用负值page
+        method: GET
+        url: "{{base_url}}/users"
+        headers:
+          Content-Type: application/json
+        params:
+          page: "-1"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 400
+            description: 状态码应为400
+          - target: json_body
+            path: $.error
+            operator: exists
+            description: 应返回错误信息
+      - name: 使用非数字per_page
+        method: GET
+        url: "{{base_url}}/users"
+        headers:
+          Content-Type: application/json
+        params:
+          per_page: "abc"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 400
+            description: 状态码应为400
+          - target: json_body
+            path: $.error
+            operator: exists
+            description: 应返回错误信息
+      - name: 使用超大per_page
+        method: GET
+        url: "{{base_url}}/users"
+        headers:
+          Content-Type: application/json
+        params:
+          per_page: "1000"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 400
+            description: 状态码应为400
+          - target: json_body
+            path: $.error
+            operator: exists
+            description: 应返回错误信息

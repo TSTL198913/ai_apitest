@@ -1,0 +1,186 @@
+name: "失败场景测试套件"
+description: "验证框架对各种失败场景的处理和展示能力"
+config:
+  base_url: "https://jsonplaceholder.typicode.com"
+
+test_cases:
+  - name: "404 资源不存在"
+    description: "请求一个不存在的资源，验证框架正确展示404错误和建议"
+    tags: ["error", "404"]
+    steps:
+      - name: "GET 不存在的文章"
+        method: GET
+        url: "{{base_url}}/posts/99999"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+            description: "故意期望200，实际会返回404"
+
+  - name: "500 服务器错误模拟"
+    description: "请求一个会触发服务端错误的接口"
+    tags: ["error", "500"]
+    steps:
+      - name: "POST 无效数据触发500"
+        method: POST
+        url: "{{base_url}}/posts"
+        json_body:
+          title: null
+          body: null
+          userId: "invalid_type"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 201
+            description: "期望201，实际可能返回500或400"
+
+  - name: "响应时间超时断言"
+    description: "验证响应时间断言失败时的展示"
+    tags: ["boundary", "timeout"]
+    steps:
+      - name: "GET 用户列表-检查响应时间"
+        method: GET
+        url: "{{base_url}}/users"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+          - target: response_time
+            operator: lt
+            expected: 10
+            description: "响应时间应小于10ms（几乎不可能，故意触发失败）"
+
+  - name: "JSON 字段不存在"
+    description: "断言一个不存在的 JSON 字段"
+    tags: ["error", "jsonpath"]
+    steps:
+      - name: "GET 用户1"
+        method: GET
+        url: "{{base_url}}/users/1"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+          - target: json_body
+            path: "$.non_existent_field"
+            operator: exists
+            description: "这个字段不存在，断言应该失败"
+          - target: json_body
+            path: "$.address.city"
+            operator: eq
+            expected: "New York"
+            description: "address字段不存在，jsonpath取值应为None"
+
+  - name: "JSON 字段值不匹配"
+    description: "断言字段值与期望不符"
+    tags: ["error", "assertion"]
+    steps:
+      - name: "GET 用户1-验证用户名"
+        method: GET
+        url: "{{base_url}}/users/1"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+          - target: json_body
+            path: "$.name"
+            operator: eq
+            expected: "错误的名字"
+            description: "故意写错期望值，验证差异展示"
+          - target: json_body
+            path: "$.email"
+            operator: contains
+            expected: "@gmail.com"
+            description: "用户邮箱可能不包含@gmail.com"
+
+  - name: "响应头断言失败"
+    description: "验证响应头断言"
+    tags: ["error", "header"]
+    steps:
+      - name: "GET 用户列表-检查响应头"
+        method: GET
+        url: "{{base_url}}/users"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+          - target: header
+            path: "Content-Type"
+            operator: eq
+            expected: "text/plain"
+            description: "期望text/plain，实际是application/json"
+
+  - name: "数组长度断言"
+    description: "验证对数组的断言"
+    tags: ["boundary", "array"]
+    steps:
+      - name: "GET 用户列表-验证数组"
+        method: GET
+        url: "{{base_url}}/users"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+          - target: json_body
+            operator: eq
+            expected: []
+            description: "期望空数组，实际返回10个用户"
+
+  - name: "请求体包含断言"
+    description: "验证 POST 创建后再 GET 验证的流程"
+    tags: ["e2e", "create_verify"]
+    steps:
+      - name: "POST 创建文章"
+        method: POST
+        url: "{{base_url}}/posts"
+        json_body:
+          title: "测试文章标题"
+          body: "测试文章内容"
+          userId: 1
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 201
+          - target: json_body
+            path: "$.title"
+            operator: eq
+            expected: "错误标题"
+            description: "故意写错标题，验证创建结果和期望不符"
+          - target: json_body
+            path: "$.id"
+            operator: gt
+            expected: 0
+            description: "返回的ID应该大于0"
+
+  - name: "多步骤-变量传递并断言失败"
+    description: "验证步骤间变量传递，第二个步骤断言失败"
+    tags: ["e2e", "variable"]
+    steps:
+      - name: "GET 第一个用户"
+        method: GET
+        url: "{{base_url}}/users/1"
+        extract:
+          - name: "user_name"
+            target: "json_body"
+            path: "$.name"
+          - name: "user_email"
+            target: "json_body"
+            path: "$.email"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+
+      - name: "用提取的变量构造请求"
+        method: GET
+        url: "{{base_url}}/users"
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+          - target: json_body
+            path: "$[0].name"
+            operator: eq
+            expected: "{{user_name}}_wrong"
+            description: "提取的user_name加后缀必然不等于实际值"
+

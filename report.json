@@ -1,0 +1,640 @@
+{
+  "suites": [
+    {
+      "name": "失败场景测试套件",
+      "total": 9,
+      "passed": 1,
+      "failed": 8,
+      "duration_ms": 12629.846096038818,
+      "cases": [
+        {
+          "name": "404 资源不存在",
+          "passed": false,
+          "duration_ms": 1096.4298248291016,
+          "steps": [
+            {
+              "name": "GET 不存在的文章",
+              "passed": false,
+              "duration_ms": 1096.4298248291016,
+              "request_method": "GET",
+              "request_url": "https://jsonplaceholder.typicode.com/posts/99999",
+              "response_status": 404,
+              "response_body_summary": "(空对象 {})",
+              "trace_id": "",
+              "upstream_error": "",
+              "error": "",
+              "assertions": [
+                {
+                  "target": "status_code",
+                  "path": null,
+                  "operator": "eq",
+                  "passed": false,
+                  "expected": 200,
+                  "actual": 404,
+                  "message": "期望 200(请求成功)，实际 404(资源不存在)\n  💡 建议: 检查 URL 是否正确，资源是否已被清理"
+                }
+              ],
+              "extracted_vars": {}
+            }
+          ]
+        },
+        {
+          "name": "500 服务器错误模拟",
+          "passed": true,
+          "duration_ms": 1734.433889389038,
+          "steps": [
+            {
+              "name": "POST 无效数据触发500",
+              "passed": true,
+              "duration_ms": 1734.433889389038,
+              "request_method": "POST",
+              "request_url": "https://jsonplaceholder.typicode.com/posts",
+              "response_status": 201,
+              "response_body_summary": "title=None, body=None, userId=invalid_type, ...共4个字段",
+              "trace_id": "",
+              "upstream_error": "",
+              "error": "",
+              "assertions": [
+                {
+                  "target": "status_code",
+                  "path": null,
+                  "operator": "eq",
+                  "passed": true,
+                  "expected": 201,
+                  "actual": 201,
+                  "message": "等于 201"
+                }
+              ],
+              "extracted_vars": {}
+            }
+          ]
+        },
+        {
+          "name": "响应时间超时断言",
+          "passed": false,
+          "duration_ms": 738.8148307800293,
+          "steps": [
+            {
+              "name": "GET 用户列表-检查响应时间",
+              "passed": false,
+              "duration_ms": 738.8148307800293,
+              "request_method": "GET",
+              "request_url": "https://jsonplaceholder.typicode.com/users",
+              "response_status": 200,
+              "response_body_summary": "(数组，10项) 首项: id=1, name=Leanne Graham",
+              "trace_id": "",
+              "upstream_error": "",
+              "error": "",
+              "assertions": [
+                {
+                  "target": "status_code",
+                  "path": null,
+                  "operator": "eq",
+                  "passed": true,
+                  "expected": 200,
+                  "actual": 200,
+                  "message": "等于 200"
+                },
+                {
+                  "target": "response_time",
+                  "path": null,
+                  "operator": "lt",
+                  "passed": false,
+                  "expected": 10,
+                  "actual": 738.4138107299805,
+                  "message": "期望小于 10，实际 738.4138107299805"
+                }
+              ],
+              "extracted_vars": {}
+            }
+          ]
+        },
+        {
+          "name": "JSON 字段不存在",
+          "passed": false,
+          "duration_ms": 1016.1263942718506,
+          "steps": [
+            {
+              "name": "GET 用户1",
+              "passed": false,
+              "duration_ms": 1016.1263942718506,
+              "request_method": "GET",
+              "request_url": "https://jsonplaceholder.typicode.com/users/1",
+              "response_status": 200,
+              "response_body_summary": "id=1, name=Leanne Graham, username=Bret, ...共8个字段",
+              "trace_id": "",
+              "upstream_error": "",
+              "error": "",
+              "assertions": [
+                {
+                  "target": "status_code",
+                  "path": null,
+                  "operator": "eq",
+                  "passed": true,
+                  "expected": 200,
+                  "actual": 200,
+                  "message": "等于 200"
+                },
+                {
+                  "target": "json_body",
+                  "path": "$.non_existent_field",
+                  "operator": "exists",
+                  "passed": false,
+                  "expected": null,
+                  "actual": null,
+                  "message": "期望存在，实际 不存在"
+                },
+                {
+                  "target": "json_body",
+                  "path": "$.address.city",
+                  "operator": "eq",
+                  "passed": false,
+                  "expected": "New York",
+                  "actual": "Gwenborough",
+                  "message": "期望等于 New York，实际 Gwenborough"
+                }
+              ],
+              "extracted_vars": {}
+            }
+          ]
+        },
+        {
+          "name": "JSON 字段值不匹配",
+          "passed": false,
+          "duration_ms": 805.6433200836182,
+          "steps": [
+            {
+              "name": "GET 用户1-验证用户名",
+              "passed": false,
+              "duration_ms": 805.6433200836182,
+              "request_method": "GET",
+              "request_url": "https://jsonplaceholder.typicode.com/users/1",
+              "response_status": 200,
+              "response_body_summary": "id=1, name=Leanne Graham, username=Bret, ...共8个字段",
+              "trace_id": "",
+              "upstream_error": "",
+              "error": "",
+              "assertions": [
+                {
+                  "target": "status_code",
+                  "path": null,
+                  "operator": "eq",
+                  "passed": true,
+                  "expected": 200,
+                  "actual": 200,
+                  "message": "等于 200"
+                },
+                {
+                  "target": "json_body",
+                  "path": "$.name",
+                  "operator": "eq",
+                  "passed": false,
+                  "expected": "错误的名字",
+                  "actual": "Leanne Graham",
+                  "message": "期望等于 错误的名字，实际 Leanne Graham"
+                },
+                {
+                  "target": "json_body",
+                  "path": "$.email",
+                  "operator": "contains",
+                  "passed": false,
+                  "expected": "@gmail.com",
+                  "actual": "Sincere@april.biz",
+                  "message": "期望包含 @gmail.com，实际 Sincere@april.biz"
+                }
+              ],
+              "extracted_vars": {}
+            }
+          ]
+        },
+        {
+          "name": "响应头断言失败",
+          "passed": false,
+          "duration_ms": 740.2997016906738,
+          "steps": [
+            {
+              "name": "GET 用户列表-检查响应头",
+              "passed": false,
+              "duration_ms": 740.2997016906738,
+              "request_method": "GET",
+              "request_url": "https://jsonplaceholder.typicode.com/users",
+              "response_status": 200,
+              "response_body_summary": "(数组，10项) 首项: id=1, name=Leanne Graham",
+              "trace_id": "",
+              "upstream_error": "",
+              "error": "",
+              "assertions": [
+                {
+                  "target": "status_code",
+                  "path": null,
+                  "operator": "eq",
+                  "passed": true,
+                  "expected": 200,
+                  "actual": 200,
+                  "message": "等于 200"
+                },
+                {
+                  "target": "header",
+                  "path": "Content-Type",
+                  "operator": "eq",
+                  "passed": false,
+                  "expected": "text/plain",
+                  "actual": "application/json; charset=utf-8",
+                  "message": "期望等于 text/plain，实际 application/json; charset=utf-8"
+                }
+              ],
+              "extracted_vars": {}
+            }
+          ]
+        },
+        {
+          "name": "数组长度断言",
+          "passed": false,
+          "duration_ms": 665.2886867523193,
+          "steps": [
+            {
+              "name": "GET 用户列表-验证数组",
+              "passed": false,
+              "duration_ms": 665.2886867523193,
+              "request_method": "GET",
+              "request_url": "https://jsonplaceholder.typicode.com/users",
+              "response_status": 200,
+              "response_body_summary": "(数组，10项) 首项: id=1, name=Leanne Graham",
+              "trace_id": "",
+              "upstream_error": "",
+              "error": "",
+              "assertions": [
+                {
+                  "target": "status_code",
+                  "path": null,
+                  "operator": "eq",
+                  "passed": true,
+                  "expected": 200,
+                  "actual": 200,
+                  "message": "等于 200"
+                },
+                {
+                  "target": "json_body",
+                  "path": null,
+                  "operator": "eq",
+                  "passed": false,
+                  "expected": [],
+                  "actual": [
+                    {
+                      "id": 1,
+                      "name": "Leanne Graham",
+                      "username": "Bret",
+                      "email": "Sincere@april.biz",
+                      "address": {
+                        "street": "Kulas Light",
+                        "suite": "Apt. 556",
+                        "city": "Gwenborough",
+                        "zipcode": "92998-3874",
+                        "geo": {
+                          "lat": "-37.3159",
+                          "lng": "81.1496"
+                        }
+                      },
+                      "phone": "1-770-736-8031 x56442",
+                      "website": "hildegard.org",
+                      "company": {
+                        "name": "Romaguera-Crona",
+                        "catchPhrase": "Multi-layered client-server neural-net",
+                        "bs": "harness real-time e-markets"
+                      }
+                    },
+                    {
+                      "id": 2,
+                      "name": "Ervin Howell",
+                      "username": "Antonette",
+                      "email": "Shanna@melissa.tv",
+                      "address": {
+                        "street": "Victor Plains",
+                        "suite": "Suite 879",
+                        "city": "Wisokyburgh",
+                        "zipcode": "90566-7771",
+                        "geo": {
+                          "lat": "-43.9509",
+                          "lng": "-34.4618"
+                        }
+                      },
+                      "phone": "010-692-6593 x09125",
+                      "website": "anastasia.net",
+                      "company": {
+                        "name": "Deckow-Crist",
+                        "catchPhrase": "Proactive didactic contingency",
+                        "bs": "synergize scalable supply-chains"
+                      }
+                    },
+                    {
+                      "id": 3,
+                      "name": "Clementine Bauch",
+                      "username": "Samantha",
+                      "email": "Nathan@yesenia.net",
+                      "address": {
+                        "street": "Douglas Extension",
+                        "suite": "Suite 847",
+                        "city": "McKenziehaven",
+                        "zipcode": "59590-4157",
+                        "geo": {
+                          "lat": "-68.6102",
+                          "lng": "-47.0653"
+                        }
+                      },
+                      "phone": "1-463-123-4447",
+                      "website": "ramiro.info",
+                      "company": {
+                        "name": "Romaguera-Jacobson",
+                        "catchPhrase": "Face to face bifurcated interface",
+                        "bs": "e-enable strategic applications"
+                      }
+                    },
+                    {
+                      "id": 4,
+                      "name": "Patricia Lebsack",
+                      "username": "Karianne",
+                      "email": "Julianne.OConner@kory.org",
+                      "address": {
+                        "street": "Hoeger Mall",
+                        "suite": "Apt. 692",
+                        "city": "South Elvis",
+                        "zipcode": "53919-4257",
+                        "geo": {
+                          "lat": "29.4572",
+                          "lng": "-164.2990"
+                        }
+                      },
+                      "phone": "493-170-9623 x156",
+                      "website": "kale.biz",
+                      "company": {
+                        "name": "Robel-Corkery",
+                        "catchPhrase": "Multi-tiered zero tolerance productivity",
+                        "bs": "transition cutting-edge web services"
+                      }
+                    },
+                    {
+                      "id": 5,
+                      "name": "Chelsey Dietrich",
+                      "username": "Kamren",
+                      "email": "Lucio_Hettinger@annie.ca",
+                      "address": {
+                        "street": "Skiles Walks",
+                        "suite": "Suite 351",
+                        "city": "Roscoeview",
+                        "zipcode": "33263",
+                        "geo": {
+                          "lat": "-31.8129",
+                          "lng": "62.5342"
+                        }
+                      },
+                      "phone": "(254)954-1289",
+                      "website": "demarco.info",
+                      "company": {
+                        "name": "Keebler LLC",
+                        "catchPhrase": "User-centric fault-tolerant solution",
+                        "bs": "revolutionize end-to-end systems"
+                      }
+                    },
+                    {
+                      "id": 6,
+                      "name": "Mrs. Dennis Schulist",
+                      "username": "Leopoldo_Corkery",
+                      "email": "Karley_Dach@jasper.info",
+                      "address": {
+                        "street": "Norberto Crossing",
+                        "suite": "Apt. 950",
+                        "city": "South Christy",
+                        "zipcode": "23505-1337",
+                        "geo": {
+                          "lat": "-71.4197",
+                          "lng": "71.7478"
+                        }
+                      },
+                      "phone": "1-477-935-8478 x6430",
+                      "website": "ola.org",
+                      "company": {
+                        "name": "Considine-Lockman",
+                        "catchPhrase": "Synchronised bottom-line interface",
+                        "bs": "e-enable innovative applications"
+                      }
+                    },
+                    {
+                      "id": 7,
+                      "name": "Kurtis Weissnat",
+                      "username": "Elwyn.Skiles",
+                      "email": "Telly.Hoeger@billy.biz",
+                      "address": {
+                        "street": "Rex Trail",
+                        "suite": "Suite 280",
+                        "city": "Howemouth",
+                        "zipcode": "58804-1099",
+                        "geo": {
+                          "lat": "24.8918",
+                          "lng": "21.8984"
+                        }
+                      },
+                      "phone": "210.067.6132",
+                      "website": "elvis.io",
+                      "company": {
+                        "name": "Johns Group",
+                        "catchPhrase": "Configurable multimedia task-force",
+                        "bs": "generate enterprise e-tailers"
+                      }
+                    },
+                    {
+                      "id": 8,
+                      "name": "Nicholas Runolfsdottir V",
+                      "username": "Maxime_Nienow",
+                      "email": "Sherwood@rosamond.me",
+                      "address": {
+                        "street": "Ellsworth Summit",
+                        "suite": "Suite 729",
+                        "city": "Aliyaview",
+                        "zipcode": "45169",
+                        "geo": {
+                          "lat": "-14.3990",
+                          "lng": "-120.7677"
+                        }
+                      },
+                      "phone": "586.493.6943 x140",
+                      "website": "jacynthe.com",
+                      "company": {
+                        "name": "Abernathy Group",
+                        "catchPhrase": "Implemented secondary concept",
+                        "bs": "e-enable extensible e-tailers"
+                      }
+                    },
+                    {
+                      "id": 9,
+                      "name": "Glenna Reichert",
+                      "username": "Delphine",
+                      "email": "Chaim_McDermott@dana.io",
+                      "address": {
+                        "street": "Dayna Park",
+                        "suite": "Suite 449",
+                        "city": "Bartholomebury",
+                        "zipcode": "76495-3109",
+                        "geo": {
+                          "lat": "24.6463",
+                          "lng": "-168.8889"
+                        }
+                      },
+                      "phone": "(775)976-6794 x41206",
+                      "website": "conrad.com",
+                      "company": {
+                        "name": "Yost and Sons",
+                        "catchPhrase": "Switchable contextually-based project",
+                        "bs": "aggregate real-time technologies"
+                      }
+                    },
+                    {
+                      "id": 10,
+                      "name": "Clementina DuBuque",
+                      "username": "Moriah.Stanton",
+                      "email": "Rey.Padberg@karina.biz",
+                      "address": {
+                        "street": "Kattie Turnpike",
+                        "suite": "Suite 198",
+                        "city": "Lebsackbury",
+                        "zipcode": "31428-2261",
+                        "geo": {
+                          "lat": "-38.2386",
+                          "lng": "57.2232"
+                        }
+                      },
+                      "phone": "024-648-3804",
+                      "website": "ambrose.net",
+                      "company": {
+                        "name": "Hoeger LLC",
+                        "catchPhrase": "Centralized empowering task-force",
+                        "bs": "target end-to-end models"
+                      }
+                    }
+                  ],
+                  "message": "期望等于 []，实际 [{'id': 1, 'name': 'Leanne Graham', 'username': 'Bret', 'email': 'Sincere@april.biz', 'address': {'s... [共10项]"
+                }
+              ],
+              "extracted_vars": {}
+            }
+          ]
+        },
+        {
+          "name": "请求体包含断言",
+          "passed": false,
+          "duration_ms": 841.2182331085205,
+          "steps": [
+            {
+              "name": "POST 创建文章",
+              "passed": false,
+              "duration_ms": 841.2182331085205,
+              "request_method": "POST",
+              "request_url": "https://jsonplaceholder.typicode.com/posts",
+              "response_status": 201,
+              "response_body_summary": "title=测试文章标题, body=测试文章内容, userId=1, ...共4个字段",
+              "trace_id": "",
+              "upstream_error": "",
+              "error": "",
+              "assertions": [
+                {
+                  "target": "status_code",
+                  "path": null,
+                  "operator": "eq",
+                  "passed": true,
+                  "expected": 201,
+                  "actual": 201,
+                  "message": "等于 201"
+                },
+                {
+                  "target": "json_body",
+                  "path": "$.title",
+                  "operator": "eq",
+                  "passed": false,
+                  "expected": "错误标题",
+                  "actual": "测试文章标题",
+                  "message": "期望等于 错误标题，实际 测试文章标题"
+                },
+                {
+                  "target": "json_body",
+                  "path": "$.id",
+                  "operator": "gt",
+                  "passed": true,
+                  "expected": 0,
+                  "actual": 101,
+                  "message": "期望大于 0，实际 101"
+                }
+              ],
+              "extracted_vars": {}
+            }
+          ]
+        },
+        {
+          "name": "多步骤-变量传递并断言失败",
+          "passed": false,
+          "duration_ms": 4991.591215133667,
+          "steps": [
+            {
+              "name": "GET 第一个用户",
+              "passed": true,
+              "duration_ms": 814.2824172973633,
+              "request_method": "GET",
+              "request_url": "https://jsonplaceholder.typicode.com/users/1",
+              "response_status": 200,
+              "response_body_summary": "id=1, name=Leanne Graham, username=Bret, ...共8个字段",
+              "trace_id": "",
+              "upstream_error": "",
+              "error": "",
+              "assertions": [
+                {
+                  "target": "status_code",
+                  "path": null,
+                  "operator": "eq",
+                  "passed": true,
+                  "expected": 200,
+                  "actual": 200,
+                  "message": "等于 200"
+                }
+              ],
+              "extracted_vars": {
+                "user_name": "Leanne Graham",
+                "user_email": "Sincere@april.biz"
+              }
+            },
+            {
+              "name": "用提取的变量构造请求",
+              "passed": false,
+              "duration_ms": 4177.308797836304,
+              "request_method": "GET",
+              "request_url": "https://jsonplaceholder.typicode.com/users",
+              "response_status": 200,
+              "response_body_summary": "(数组，10项) 首项: id=1, name=Leanne Graham",
+              "trace_id": "",
+              "upstream_error": "",
+              "error": "",
+              "assertions": [
+                {
+                  "target": "status_code",
+                  "path": null,
+                  "operator": "eq",
+                  "passed": true,
+                  "expected": 200,
+                  "actual": 200,
+                  "message": "等于 200"
+                },
+                {
+                  "target": "json_body",
+                  "path": "$[0].name",
+                  "operator": "eq",
+                  "passed": false,
+                  "expected": "Leanne Graham_wrong",
+                  "actual": "Leanne Graham",
+                  "message": "期望等于 Leanne Graham_wrong，实际 Leanne Graham"
+                }
+              ],
+              "extracted_vars": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

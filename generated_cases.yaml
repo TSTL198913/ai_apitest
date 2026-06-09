@@ -1,0 +1,120 @@
+name: 登录接口测试套件
+description: 对POST /login接口进行正常、边界、异常场景的测试
+config:
+  base_url: "{{base_url}}"
+test_cases:
+  - name: 正常登录
+    description: 使用有效用户名和密码登录，验证返回token
+    tags:
+      - smoke
+    steps:
+      - name: 发送登录请求
+        method: POST
+        url: "{{base_url}}/login"
+        headers:
+          Content-Type: application/json
+        json_body:
+          username: admin
+          password: password123
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+            description: 状态码应为200
+          - target: json_body
+            path: $.token
+            operator: exists
+            description: 返回应包含token字段
+        extract:
+          - name: auth_token
+            target: json_body
+            path: $.token
+
+  - name: 边界登录-空用户名
+    description: 使用空字符串作为用户名，验证返回错误
+    tags:
+      - boundary
+    steps:
+      - name: 发送登录请求
+        method: POST
+        url: "{{base_url}}/login"
+        headers:
+          Content-Type: application/json
+        json_body:
+          username: ""
+          password: password123
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 400
+            description: 状态码应为400
+          - target: json_body
+            path: $.error
+            operator: exists
+            description: 返回应包含error字段
+
+  - name: 异常登录-错误密码
+    description: 使用正确用户名但错误密码，验证返回401
+    tags:
+      - negative
+    steps:
+      - name: 发送登录请求
+        method: POST
+        url: "{{base_url}}/login"
+        headers:
+          Content-Type: application/json
+        json_body:
+          username: admin
+          password: wrongpassword
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 401
+            description: 状态码应为401
+          - target: json_body
+            path: $.error
+            operator: exists
+            description: 返回应包含error字段
+
+  - name: 异常登录-缺少参数
+    description: 不提供username参数，验证返回400
+    tags:
+      - negative
+    steps:
+      - name: 发送登录请求
+        method: POST
+        url: "{{base_url}}/login"
+        headers:
+          Content-Type: application/json
+        json_body:
+          password: password123
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 400
+            description: 状态码应为400
+          - target: json_body
+            path: $.error
+            operator: exists
+            description: 返回应包含error字段
+
+  - name: 异常登录-无效JSON
+    description: 发送无效JSON格式，验证返回400
+    tags:
+      - negative
+    steps:
+      - name: 发送登录请求
+        method: POST
+        url: "{{base_url}}/login"
+        headers:
+          Content-Type: application/json
+        json_body: null
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 400
+            description: 状态码应为400
+          - target: json_body
+            path: $.error
+            operator: exists
+            description: 返回应包含error字段

@@ -1,0 +1,180 @@
+name: 登录接口测试套件
+description: 对POST /login接口进行正常、边界和异常场景测试
+config:
+  base_url: "{{base_url}}"
+test_cases:
+  - name: 正常登录
+    description: 使用有效用户名和密码登录，验证返回token
+    tags:
+      - smoke
+    steps:
+      - name: 发送登录请求
+        method: POST
+        url: "{{base_url}}/login"
+        headers:
+          Content-Type: application/json
+        json_body:
+          username: admin
+          password: password123
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+            description: 状态码应为200
+          - target: json_body
+            path: $.token
+            operator: exists
+            expected: true
+            description: 响应应包含token字段
+        extract:
+          - name: auth_token
+            target: json_body
+            path: $.token
+
+  - name: 边界用户名长度
+    description: 使用最小长度用户名登录
+    tags:
+      - boundary
+    steps:
+      - name: 发送登录请求
+        method: POST
+        url: "{{base_url}}/login"
+        headers:
+          Content-Type: application/json
+        json_body:
+          username: a
+          password: password123
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 200
+            description: 状态码应为200
+          - target: json_body
+            path: $.token
+            operator: exists
+            expected: true
+            description: 响应应包含token字段
+        extract:
+          - name: auth_token_boundary
+            target: json_body
+            path: $.token
+
+  - name: 异常空密码
+    description: 使用空密码登录，应返回错误
+    tags:
+      - negative
+    steps:
+      - name: 发送登录请求
+        method: POST
+        url: "{{base_url}}/login"
+        headers:
+          Content-Type: application/json
+        json_body:
+          username: admin
+          password: ""
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 400
+            description: 状态码应为400
+          - target: json_body
+            path: $.error
+            operator: exists
+            expected: true
+            description: 响应应包含error字段
+
+  - name: 异常无效用户名
+    description: 使用不存在的用户名登录，应返回401
+    tags:
+      - negative
+    steps:
+      - name: 发送登录请求
+        method: POST
+        url: "{{base_url}}/login"
+        headers:
+          Content-Type: application/json
+        json_body:
+          username: nonexistent_user
+          password: password123
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 401
+            description: 状态码应为401
+          - target: json_body
+            path: $.error
+            operator: exists
+            expected: true
+            description: 响应应包含error字段
+
+  - name: 异常密码错误
+    description: 使用错误密码登录，应返回401
+    tags:
+      - negative
+    steps:
+      - name: 发送登录请求
+        method: POST
+        url: "{{base_url}}/login"
+        headers:
+          Content-Type: application/json
+        json_body:
+          username: admin
+          password: wrongpassword
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 401
+            description: 状态码应为401
+          - target: json_body
+            path: $.error
+            operator: exists
+            expected: true
+            description: 响应应包含error字段
+
+  - name: 边界超长用户名
+    description: 使用超长用户名登录，应返回400
+    tags:
+      - boundary
+    steps:
+      - name: 发送登录请求
+        method: POST
+        url: "{{base_url}}/login"
+        headers:
+          Content-Type: application/json
+        json_body:
+          username: "a" * 256
+          password: password123
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 400
+            description: 状态码应为400
+          - target: json_body
+            path: $.error
+            operator: exists
+            expected: true
+            description: 响应应包含error字段
+
+  - name: 边界特殊字符用户名
+    description: 使用包含特殊字符的用户名登录，应返回400
+    tags:
+      - boundary
+    steps:
+      - name: 发送登录请求
+        method: POST
+        url: "{{base_url}}/login"
+        headers:
+          Content-Type: application/json
+        json_body:
+          username: "user@#$%"
+          password: password123
+        assertions:
+          - target: status_code
+            operator: eq
+            expected: 400
+            description: 状态码应为400
+          - target: json_body
+            path: $.error
+            operator: exists
+            expected: true
+            description: 响应应包含error字段
