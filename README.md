@@ -10,7 +10,51 @@
 
 ## 架构
 
-![](架构图占位-请用draw.io画一张)
+```mermaid
+graph TB
+    subgraph 用户接口
+        CLI[CLI 命令行]
+    end
+
+    subgraph 核心引擎
+        Runner[执行引擎]
+        Context[变量上下文]
+        HTTP[HTTP 客户端]
+        Assert[断言引擎]
+    end
+
+    subgraph AI 模块
+        LLM[LLM 客户端]
+        Generator[用例生成器]
+        Analyzer[失败分析器]
+    end
+
+    subgraph 报告
+        Report[报告收集器]
+        Console[终端输出]
+        JSON[JSON 报告]
+    end
+
+    CLI --> Runner
+    CLI --> Generator
+    CLI --> Analyzer
+
+    Runner --> Context
+    Runner --> HTTP
+    Runner --> Assert
+    Runner --> Report
+
+    Generator --> LLM
+    Analyzer --> LLM
+
+    Report --> Console
+    Report --> JSON
+    JSON --> Analyzer
+
+    style CLI fill:#4CAF50,color:#fff
+    style LLM fill:#9C27B0,color:#fff
+    style Report fill:#2196F3,color:#fff
+```
 
 ## 技术栈
 
